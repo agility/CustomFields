@@ -17,6 +17,10 @@ import NestedList from '@editorjs/nested-list'
 import DragDrop from 'editorjs-drag-drop'
 //import Undo from 'editorjs-undo' //this has bugs...
 
+//the origin of the Agility CMS window hosting this field, learned from the message that
+//carries the initial props. Field values are only ever posted back to that origin.
+let parentOrigin = null
+
 const BlockEditor = () => {
 
 	const [value, setValue] = useState("")
@@ -32,9 +36,13 @@ const BlockEditor = () => {
         //get the field ready to wait for messages from the parent
         console.log('Block Editor => Waiting for message from Agility CMS')
         window.addEventListener("message", function (e) {
-            
+
+            //only accept messages from the window that embeds this field
+            if (e.source !== window.parent || !e.data) return
+
             //only care about these messages
             if(e.data.type === 'setInitialProps') {
+                parentOrigin = e.origin
                 console.log('Block Editor => Auth, fieldValue received from Agility CMS, setting up editor...')
                 auth = e.data.message.auth;
                 custom = e.data.message.custom;
@@ -155,7 +163,7 @@ const heightChanged = (h, height, setHeight) => {
         window.parent.postMessage({
             message: h,
             type: 'setHeightCustomField'
-        }, "*")
+        }, parentOrigin || "*")
     }
 
 }
@@ -165,12 +173,12 @@ const valueChanged = (val, value, setValue) => {
     if (val === value) return
 
     setValue(val)
-    if (window.parent) {
+    if (window.parent && parentOrigin) {
         console.log("posting message to parent...")
         window.parent.postMessage({
             message: val,
             type: 'setNewValueFromCustomField'
-        }, "*")
+        }, parentOrigin)
     } else {
         console.log("can't post message to parent :(")
     }

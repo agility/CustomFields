@@ -126,6 +126,13 @@ var WidenCustomField = function () {
 ko.bindingHandlers.widenIFrame = {
     init: function (element, valueAccessor, allBindings, viewModel, bindingContext) {
         var setAsset = function(event) {
+            //only accept the selection from this flyout's own Widen iframe
+            if (event.source !== element.contentWindow) return;
+            var frameOrigin = element.src ? new URL(element.src, window.location.href).origin : null;
+            var isWidenOrigin = /^https:\/\/([a-z0-9-]+\.)*widencollective\.com$/i.test(event.origin);
+            if (event.origin !== frameOrigin && !isWidenOrigin) return;
+            if (!event.data || !event.data.items || !event.data.items[0]) return;
+
             viewModel.item().value(ko.mapping.fromJS(event.data.items[0]));
             window.removeEventListener('message', setAsset);
             viewModel.close();

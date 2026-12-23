@@ -32,13 +32,8 @@ var setupIframe = function(params) {
 
     if ($pnl.size() > 0) return; //already rendered...
 
-    var iFrameOrigin = function() {
-        var pathArray = params.iFrameUrl.split('/');
-        var protocol = pathArray[0];
-        var host = pathArray[2];
-        var origin = protocol + '//' + host;
-        return origin
-    }();
+    //the origin of the field's iframe: messages are only sent to it and only accepted from it
+    var iFrameOrigin = new URL(params.iFrameUrl, window.location.href).origin;
 
     var config = ContentManager.ViewModels.Navigation.globalConfig();
     var languageCode = ContentManager.ViewModels.Navigation.currentLanguageCode();
@@ -61,8 +56,8 @@ var setupIframe = function(params) {
     //listen for all iframe messages
     window.addEventListener("message", function (e) {
         
-        //only process messages from the child iframe
-        if(e.origin !== iFrameOrigin) return;
+        //only process messages from this field's own iframe
+        if (e.origin !== iFrameOrigin || e.source !== iframe.contentWindow) return;
         console.log(e.data.type);
         switch (e.data.type) {
             case 'fieldReady_for_' + fieldName + '_' + fieldID:
@@ -87,7 +82,7 @@ var setupIframe = function(params) {
 
                     },
                     type: 'setInitialProps_for_' + fieldName + '_' + fieldID
-                }, "*")
+                }, iFrameOrigin)
 
                 break
             case 'setNewValue_for_' + fieldName + '_' + fieldID:

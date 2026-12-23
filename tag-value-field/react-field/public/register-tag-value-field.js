@@ -24,8 +24,9 @@ var TagValueCustomField = function() {
             customProps: {
                 //the reference name of the content list in Agility you want to pull as options for the tags
                 tagsContentReferenceName: 'Tags',
-                //your preview API key that will be used to retrieve content from Agility (https://manager.agilitycms.com/settings/apikeys)
-                apiKey: 'defaultpreview.7dc1052104d1f593efd8f7934e913f70e5f7615a6e80970b5f18f4ebe6a0810c'
+                //your instance's preview API key, used to retrieve content from Agility. Copy it from Settings > API Keys
+                //(https://manager.agilitycms.com/settings/apikeys) and paste it here. Never commit a real key to a public repository.
+                apiKey: 'YOUR_PREVIEW_API_KEY'
             }
         })
     }
@@ -39,13 +40,8 @@ var setupIframe = function(params) {
 
     if ($pnl.size() > 0) return; //already rendered...
 
-    var iFrameOrigin = function() {
-        var pathArray = params.iFrameUrl.split('/');
-        var protocol = pathArray[0];
-        var host = pathArray[2];
-        var origin = protocol + '//' + host;
-        return origin
-    }();
+    //the origin of the field's iframe: messages are only sent to it and only accepted from it
+    var iFrameOrigin = new URL(params.iFrameUrl, window.location.href).origin;
 
     var config = ContentManager.ViewModels.Navigation.globalConfig();
     var languageCode = ContentManager.ViewModels.Navigation.currentLanguageCode();
@@ -66,8 +62,8 @@ var setupIframe = function(params) {
     //listen for all iframe messages
     window.addEventListener("message", function (e) {
         
-        //only process messages from the child iframe
-        if(e.origin !== iFrameOrigin) return;
+        //only process messages from this field's own iframe
+        if (e.origin !== iFrameOrigin || e.source !== iframe.contentWindow) return;
         
         switch (e.data.type) {
             case 'fieldReady_for_' + fieldName + '_' + fieldID:
@@ -92,7 +88,7 @@ var setupIframe = function(params) {
                         customProps: params.customProps
                     },
                     type: 'setInitialProps_for_' + fieldName + '_' + fieldID
-                }, "*")
+                }, iFrameOrigin)
 
                 break
             case 'setNewValue_for_' + fieldName + '_' + fieldID:

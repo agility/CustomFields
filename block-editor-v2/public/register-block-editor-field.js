@@ -40,6 +40,9 @@ var BlockEditorCustomField = function() {
 
 			window.addEventListener("message", function (e) {
 
+				//only handle messages from this field's own iframe
+				if (e.origin !== new URL(url, window.location.href).origin || e.source !== iframe.contentWindow) return;
+
 				var messageType = e.data.type
 
 				switch (messageType) {
