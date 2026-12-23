@@ -1,5 +1,6 @@
 <div class="cloudinary-image-field agility-attachment-field panel agility-field-panel">
 
+	<!-- Links only use http(s) URLs. The check is written in the bindings so it also works with older copies of the field script. -->
 	<div class="panel-heading">
 		<div class="pull-right">
 			<!-- ko if: isImageSet() -->
@@ -20,7 +21,7 @@
 
 			<!-- ko if: isImageSet()-->
 			<img src="https://res.cloudinary.com/cloudinary-marketing/image/upload/v1597164189/creative_source/Logo/Cloud%20Glyph/cloudinary_cloud_glyph_regular.svg" style="height: 1em"/>
-			<span data-bind="visible: fieldBinding().derived.raw_transformation()">An image (<a target="_blank" rel="noopener" data-bind="attr: { href: fieldBinding().derived.secure_url }">with transformations</a>) been selected from Cloudinary</span>
+			<span data-bind="visible: fieldBinding().derived.raw_transformation()">An image (<a target="_blank" rel="noopener" data-bind="attr: { href: (String(ko.unwrap(fieldBinding().derived.secure_url) || '').toLowerCase().indexOf('https:') === 0 || String(ko.unwrap(fieldBinding().derived.secure_url) || '').toLowerCase().indexOf('http:') === 0) ? ko.unwrap(fieldBinding().derived.secure_url) : undefined }">with transformations</a>) been selected from Cloudinary</span>
 			<span data-bind="visible: !fieldBinding().derived.raw_transformation()">An image been selected from Cloudinary</span>
 			<!-- /ko -->
 		</div>
@@ -41,9 +42,9 @@
 					<input type="text" data-bind="value:fieldBinding().alt" class="form-control" />
 				</div>
 				<div><strong>Public ID:</strong> <span data-bind="text: fieldBinding().public_id"></span></div>
-				<div><strong>Original URL:</strong> <a target="_blank" rel="noopener" data-bind="attr:{ href: fieldBinding().secure_url }">View</a></div>
+				<div><strong>Original URL:</strong> <a target="_blank" rel="noopener" data-bind="attr: { href: (String(ko.unwrap(fieldBinding().secure_url) || '').toLowerCase().indexOf('https:') === 0 || String(ko.unwrap(fieldBinding().secure_url) || '').toLowerCase().indexOf('http:') === 0) ? ko.unwrap(fieldBinding().secure_url) : undefined }">View</a></div>
 				<!-- ko if: fieldBinding().derived.secure_url -->
-				<div><strong>Transformed URL:</strong> <a style="word-break: break-word;" target="_blank" rel="nofollow" data-bind="attr:{ href: fieldBinding().derived.secure_url}">View</a></div>
+				<div><strong>Transformed URL:</strong> <a style="word-break: break-word;" target="_blank" rel="nofollow" data-bind="attr: { href: (String(ko.unwrap(fieldBinding().derived.secure_url) || '').toLowerCase().indexOf('https:') === 0 || String(ko.unwrap(fieldBinding().derived.secure_url) || '').toLowerCase().indexOf('http:') === 0) ? ko.unwrap(fieldBinding().derived.secure_url) : undefined }">View</a></div>
 				<!-- /ko -->
 			</div>
 		</div>
