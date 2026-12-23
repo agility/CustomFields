@@ -16,7 +16,6 @@ import InlineCode from '@editorjs/inline-code'
 import NestedList from '@editorjs/nested-list'
 import DragDrop from 'editorjs-drag-drop'
 //import Undo from 'editorjs-undo' //this has bugs...
-//import LinkAutocomplete from '@editorjs/link-autocomplete' //enable this to support link autocompletes (requires env-vars)
 
 const BlockEditor = () => {
 
@@ -94,8 +93,11 @@ const setupEditor = (auth, height, value, setValue, setHeight, containerRef, fie
                 class: Image,
                 config: {
                     endpoints: {
-                        byFile: '/api/image/uploadByFile',
-                        byUrl: '/api/image/fetchByUrl'
+                        byFile: '/api/image/uploadByFile'
+                    },
+                    //images are added by upload; a pasted image URL is not fetched
+                    uploader: {
+                        uploadByUrl: () => Promise.resolve({ success: 0 })
                     },
                     additionalRequestData: { ...auth, ...custom }
                 }
@@ -107,14 +109,6 @@ const setupEditor = (auth, height, value, setValue, setHeight, containerRef, fie
             delimiter: Delimiter,
             inlineCode: InlineCode,
             embed: Embed,
-            //enable this if you have env-vars set
-            // link: {
-            //     class: LinkAutocomplete,
-            //     config: {
-            //         endpoint: '/api/link/search',
-            //         queryParam: 'q'
-            //     }
-            // }
         },
         onChange: () => {
 
