@@ -45,7 +45,20 @@ var BlockEditorCustomField = function() {
 
 			var referenceName = ContentManager.ViewModels.Navigation.TopStackItem().item().ContentView().ReferenceName();
 
+			//the iframe's origin, confirmed by its ready message (it can differ from url after a redirect)
+			var peerOrigin = null;
+
 			window.addEventListener("message", function (e) {
+
+				//only process messages from this field's own iframe window
+				if (e.source !== iframe.contentWindow || !e.data) return;
+				if (peerOrigin === null) {
+				    //the iframe's first ready message confirms its origin, which can differ from the URL after a redirect
+				    if (e.data.type !== 'fieldIsReady' || !/^https?:\/\/[^\/]+$/.test(e.origin)) return;
+				    peerOrigin = e.origin;
+				} else if (e.origin !== peerOrigin) {
+				    return;
+				}
 
 				var messageType = e.data.type
 
@@ -68,7 +81,7 @@ var BlockEditorCustomField = function() {
 								}
 							},
 							type: 'setInitialProps'
-						}, url)
+						}, peerOrigin)
 
 						break
 					case 'setNewValueFromCustomField':

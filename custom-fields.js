@@ -241,12 +241,13 @@ var SelectListFromAPICustomField = function () {
 
     self.selectedValue = options.fieldBinding.extend({ throttle: 500 });
 
+    //select2 inserts what these return as HTML, so escape the label to show it as text
     self.formatResult = function (item) {
-      return item.Label;
+      return $("<div>").text(item.Label == null ? "" : String(item.Label)).html();
     };
 
     self.formatSelection = function (item) {
-      return item.Label;
+      return $("<div>").text(item.Label == null ? "" : String(item.Label)).html();
     };
     self.ajaxRequest = null;
 
@@ -388,6 +389,12 @@ var VimeoVideoFormField = function () {
             } else {
               //set observables on the existing binding properties
               var existingBinding = ko.mapping.fromJSON(options.fieldBinding());
+              //values saved without some of the properties still get an observable for each one
+              for (var key in self.defaultBinding) {
+                if (self.defaultBinding.hasOwnProperty(key) && !ko.isObservable(existingBinding[key])) {
+                  existingBinding[key] = ko.observable(existingBinding[key] === undefined ? null : existingBinding[key]);
+                }
+              }
               self.fieldBinding(existingBinding);
             }
 
@@ -503,7 +510,7 @@ var VimeoVideoFormField = function () {
 
             self.getOEmbed = function () {
               var reqUrl =
-                self.oEmbedAPI + "?url=" + self.videoUrl() + "&callback=?";
+                self.oEmbedAPI + "?url=" + encodeURIComponent(self.videoUrl()); //Vimeo oEmbed allows CORS, so plain JSON (no JSONP)
               $.getJSON(reqUrl, function (response) {
                 //refresh the bindings
                 self.fieldBinding().title(response.title);
@@ -577,12 +584,13 @@ var MarkdownCustomField = function () {
     if ($pnl.size() == 0) {
       /*
 			Pull in the simple but awesome MD editor here:
+			(pinned to simplemde 1.11.2, the version "latest" resolved to on 2026-12-23)
 			https://github.com/sparksuite/simplemde-markdown-editor
 			*/
       var htmlContent = `
 				<div class="markdown-field">
-					<link rel="stylesheet" href="https://cdn.jsdelivr.net/simplemde/latest/simplemde.min.css">
-					<script src="https://cdn.jsdelivr.net/simplemde/latest/simplemde.min.js"></script>
+					<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/simplemde@1.11.2/dist/simplemde.min.css">
+					<script src="https://cdn.jsdelivr.net/npm/simplemde@1.11.2/dist/simplemde.min.js"></script>
 					<textarea data-bind='value:value'></textarea>
 				</div>
 				`;
@@ -666,7 +674,20 @@ var BlockEditorCustomField = function() {
 
     var referenceName = ContentManager.ViewModels.Navigation.TopStackItem().item().ContentView().ReferenceName();
 
+    //the iframe's origin, confirmed by its ready message (it can differ from url after a redirect)
+    var peerOrigin = null;
+
     window.addEventListener("message", function (e) {
+
+      //only process messages from this field's own iframe window
+      if (e.source !== iframe.contentWindow || !e.data) return;
+      if (peerOrigin === null) {
+          //the iframe's first ready message confirms its origin, which can differ from the URL after a redirect
+          if (e.data.type !== 'fieldIsReady' || !/^https?:\/\/[^\/]+$/.test(e.origin)) return;
+          peerOrigin = e.origin;
+      } else if (e.origin !== peerOrigin) {
+          return;
+      }
 
       var messageType = e.data.type
 
@@ -689,7 +710,7 @@ var BlockEditorCustomField = function() {
               }
             },
             type: 'setInitialProps'
-          }, url)
+          }, peerOrigin)
 
           break
         case 'setNewValueFromCustomField':

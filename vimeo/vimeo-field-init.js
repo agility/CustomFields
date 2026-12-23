@@ -62,6 +62,12 @@ var VimeoVideoFormField = function () {
               } else {
                 //set observables on the existing binding properties
                 var existingBinding = ko.mapping.fromJSON(options.fieldBinding());
+                //values saved without some of the properties still get an observable for each one
+                for (var key in self.defaultBinding) {
+                  if (self.defaultBinding.hasOwnProperty(key) && !ko.isObservable(existingBinding[key])) {
+                    existingBinding[key] = ko.observable(existingBinding[key] === undefined ? null : existingBinding[key]);
+                  }
+                }
                 self.fieldBinding(existingBinding);
               }
   
@@ -177,7 +183,7 @@ var VimeoVideoFormField = function () {
   
               self.getOEmbed = function () {
                 var reqUrl =
-                  self.oEmbedAPI + "?url=" + self.videoUrl() + "&callback=?";
+                  self.oEmbedAPI + "?url=" + encodeURIComponent(self.videoUrl()); //Vimeo oEmbed allows CORS, so plain JSON (no JSONP)
                 $.getJSON(reqUrl, function (response) {
                   //refresh the bindings
                   self.fieldBinding().title(response.title);

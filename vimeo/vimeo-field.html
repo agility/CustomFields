@@ -43,7 +43,7 @@
 
             <!-- ko if: isVideoSet()-->
             <i class="fa fa-file-video-o"></i>
-            <i><span data-bind="html: fieldBinding().title"></span></i> (video) has been selected from Vimeo.
+            <i><span data-bind="text: fieldBinding().title"></span></i> (video) has been selected from Vimeo.
             <!-- /ko -->
         </div>
     </div>
@@ -54,7 +54,18 @@
                 <div class="field-row">
                     <label class="control-label">
                         <span>Video Preview</span>
-                        <div class="video-wrapper" data-bind="html: fieldBinding().html"></div>
+                        <div class="video-wrapper">
+                            <!-- The preview player URL is taken from the stored embed code only when it is a Vimeo player URL
+                                 (which keeps the hash unlisted videos need), otherwise it is built from the numeric video id.
+                                 Nothing else from the stored embed code is put on the page. The logic is in the binding so it
+                                 works the same with older copies of the field script. -->
+                            <iframe frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen
+                                    data-bind="attr: { src: (function (html, id) {
+                                        var m = new RegExp('src=[\\x22\\x27]((?:https?:)?//player\\.vimeo\\.com/video/\\d+(?:\\?[^\\x22\\x27<>\\s]*)?)[\\x22\\x27]', 'i').exec(String(html || ''));
+                                        return m ? 'https://' + m[1].slice(m[1].indexOf('//') + 2).split('&amp;amp;').join('&amp;')
+                                                 : 'https://player.vimeo.com/video/' + (parseInt(id, 10) || 0);
+                                    })(ko.unwrap(fieldBinding().html), ko.unwrap(fieldBinding().video_id)), title: ko.unwrap(fieldBinding().title) }"></iframe>
+                        </div>
                     </label>
                 </div>
                 <div class="field-row">
