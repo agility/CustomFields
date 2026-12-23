@@ -43,7 +43,7 @@
 
             <!-- ko if: isVideoSet()-->
             <i class="fa fa-file-video-o"></i>
-            <i><span data-bind="html: fieldBinding().title"></span></i> (video) has been selected from Vimeo.
+            <i><span data-bind="text: fieldBinding().title"></span></i> (video) has been selected from Vimeo.
             <!-- /ko -->
         </div>
     </div>
@@ -54,7 +54,12 @@
                 <div class="field-row">
                     <label class="control-label">
                         <span>Video Preview</span>
-                        <div class="video-wrapper" data-bind="html: fieldBinding().html"></div>
+                        <div class="video-wrapper">
+                            <!-- The preview is built from the video id rather than from the stored embed code.
+                                 Older copies of the field script have no vimeoPreviewSrc, so fall back to the numeric id. -->
+                            <iframe frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen
+                                    data-bind="attr: { src: (typeof vimeoPreviewSrc === 'function') ? vimeoPreviewSrc() : ('https://player.vimeo.com/video/' + (parseInt(ko.unwrap(fieldBinding().video_id), 10) || 0)), title: ko.unwrap(fieldBinding().title) }"></iframe>
+                        </div>
                     </label>
                 </div>
                 <div class="field-row">

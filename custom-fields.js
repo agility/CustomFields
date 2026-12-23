@@ -241,12 +241,13 @@ var SelectListFromAPICustomField = function () {
 
     self.selectedValue = options.fieldBinding.extend({ throttle: 500 });
 
+    //select2 inserts what these return as HTML, so escape the label to show it as text
     self.formatResult = function (item) {
-      return item.Label;
+      return $("<div>").text(item.Label == null ? "" : String(item.Label)).html();
     };
 
     self.formatSelection = function (item) {
-      return item.Label;
+      return $("<div>").text(item.Label == null ? "" : String(item.Label)).html();
     };
     self.ajaxRequest = null;
 
@@ -477,6 +478,24 @@ var VimeoVideoFormField = function () {
               }
             });
 
+              self.vimeoPreviewSrc = ko.computed(function () {
+                //the preview player URL, built from the video id. The stored embed code is
+                //only used for its player URL (which keeps the private-link hash of unlisted
+                //videos), and only when that URL is a Vimeo player URL for a numeric id.
+                var videoId = parseInt(ko.unwrap(self.fieldBinding().video_id), 10) || 0;
+                var src = "https://player.vimeo.com/video/" + videoId;
+                var html = ko.unwrap(self.fieldBinding().html);
+                if (html && typeof DOMParser !== "undefined") {
+                  var doc = new DOMParser().parseFromString(String(html), "text/html");
+                  var frame = doc.querySelector("iframe[src]");
+                  var embedSrc = frame ? frame.getAttribute("src") : null;
+                  if (embedSrc && /^https:\/\/player\.vimeo\.com\/video\/\d+(\?[^\s"'<>]*)?$/.test(embedSrc)) {
+                    src = embedSrc;
+                  }
+                }
+                return src;
+              });
+
             self.refreshVideo = function () {
               ContentManager.ViewModels.Navigation.messages().show(
                 "Refreshing will overwrite all Video data in Agility with the latest content from Vimeo. Are you sure you want to refresh the content?",
@@ -503,7 +522,7 @@ var VimeoVideoFormField = function () {
 
             self.getOEmbed = function () {
               var reqUrl =
-                self.oEmbedAPI + "?url=" + self.videoUrl() + "&callback=?";
+                self.oEmbedAPI + "?url=" + encodeURIComponent(self.videoUrl()) + "&callback=?";
               $.getJSON(reqUrl, function (response) {
                 //refresh the bindings
                 self.fieldBinding().title(response.title);
@@ -577,12 +596,13 @@ var MarkdownCustomField = function () {
     if ($pnl.size() == 0) {
       /*
 			Pull in the simple but awesome MD editor here:
+			(pinned to simplemde 1.11.2, the version "latest" resolved to on 2026-12-23)
 			https://github.com/sparksuite/simplemde-markdown-editor
 			*/
       var htmlContent = `
 				<div class="markdown-field">
-					<link rel="stylesheet" href="https://cdn.jsdelivr.net/simplemde/latest/simplemde.min.css">
-					<script src="https://cdn.jsdelivr.net/simplemde/latest/simplemde.min.js"></script>
+					<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/simplemde@1.11.2/dist/simplemde.min.css">
+					<script src="https://cdn.jsdelivr.net/npm/simplemde@1.11.2/dist/simplemde.min.js"></script>
 					<textarea data-bind='value:value'></textarea>
 				</div>
 				`;
@@ -667,6 +687,9 @@ var BlockEditorCustomField = function() {
     var referenceName = ContentManager.ViewModels.Navigation.TopStackItem().item().ContentView().ReferenceName();
 
     window.addEventListener("message", function (e) {
+
+      //only handle messages from this field's own iframe
+      if (e.origin !== new URL(url, window.location.href).origin || e.source !== iframe.contentWindow) return;
 
       var messageType = e.data.type
 

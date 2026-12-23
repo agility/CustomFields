@@ -151,6 +151,24 @@ var VimeoVideoFormField = function () {
                 }
               });
   
+              self.vimeoPreviewSrc = ko.computed(function () {
+                //the preview player URL, built from the video id. The stored embed code is
+                //only used for its player URL (which keeps the private-link hash of unlisted
+                //videos), and only when that URL is a Vimeo player URL for a numeric id.
+                var videoId = parseInt(ko.unwrap(self.fieldBinding().video_id), 10) || 0;
+                var src = "https://player.vimeo.com/video/" + videoId;
+                var html = ko.unwrap(self.fieldBinding().html);
+                if (html && typeof DOMParser !== "undefined") {
+                  var doc = new DOMParser().parseFromString(String(html), "text/html");
+                  var frame = doc.querySelector("iframe[src]");
+                  var embedSrc = frame ? frame.getAttribute("src") : null;
+                  if (embedSrc && /^https:\/\/player\.vimeo\.com\/video\/\d+(\?[^\s"'<>]*)?$/.test(embedSrc)) {
+                    src = embedSrc;
+                  }
+                }
+                return src;
+              });
+
               self.refreshVideo = function () {
                 ContentManager.ViewModels.Navigation.messages().show(
                   "Refreshing will overwrite all Video data in Agility with the latest content from Vimeo. Are you sure you want to refresh the content?",
@@ -177,7 +195,7 @@ var VimeoVideoFormField = function () {
   
               self.getOEmbed = function () {
                 var reqUrl =
-                  self.oEmbedAPI + "?url=" + self.videoUrl() + "&callback=?";
+                  self.oEmbedAPI + "?url=" + encodeURIComponent(self.videoUrl()) + "&callback=?";
                 $.getJSON(reqUrl, function (response) {
                   //refresh the bindings
                   self.fieldBinding().title(response.title);

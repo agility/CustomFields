@@ -39,12 +39,13 @@ var SelectListFromAPICustomField = function(){
 
         self.selectedValue = options.fieldBinding.extend({ throttle: 500 });
 
+        //select2 inserts what these return as HTML, so escape the label to show it as text
         self.formatResult = function (item) {
-            return item.Label;
+            return $("<div>").text(item.Label == null ? "" : String(item.Label)).html();
         };
 
         self.formatSelection = function (item) {
-            return item.Label;
+            return $("<div>").text(item.Label == null ? "" : String(item.Label)).html();
         };
         self.ajaxRequest = null;
 
