@@ -40,8 +40,8 @@ var setupIframe = function(params) {
 
     if ($pnl.size() > 0) return; //already rendered...
 
-    //the origin of the field's iframe: messages are only sent to it and only accepted from it
-    var iFrameOrigin = new URL(params.iFrameUrl, window.location.href).origin;
+    //the origin of the field's iframe, confirmed by its ready message: messages are only sent to it and only accepted from it
+    var peerOrigin = null;
 
     var config = ContentManager.ViewModels.Navigation.globalConfig();
     var languageCode = ContentManager.ViewModels.Navigation.currentLanguageCode();
@@ -53,7 +53,7 @@ var setupIframe = function(params) {
     iframe.className = params.iFrameClassName;
     iframe.width = params.iFrameWidth;
     iframe.height = params.iFrameHeight;
-    iframe.src = params.iFrameUrl + '?fieldName=' + fieldName + '&fieldID=' + fieldID;
+    iframe.src = params.iFrameUrl + '?fieldName=' + encodeURIComponent(fieldName) + '&fieldID=' + encodeURIComponent(fieldID);
     iframe.onload = function() {}
 
     //render the iframe
@@ -62,8 +62,15 @@ var setupIframe = function(params) {
     //listen for all iframe messages
     window.addEventListener("message", function (e) {
         
-        //only process messages from this field's own iframe
-        if (e.origin !== iFrameOrigin || e.source !== iframe.contentWindow) return;
+        //only process messages from this field's own iframe window
+        if (e.source !== iframe.contentWindow || !e.data) return;
+        if (peerOrigin === null) {
+            //the iframe's first ready message confirms its origin, which can differ from the URL after a redirect
+            if (e.data.type !== 'fieldReady_for_' + fieldName + '_' + fieldID || !/^https?:\/\/[^\/]+$/.test(e.origin)) return;
+            peerOrigin = e.origin;
+        } else if (e.origin !== peerOrigin) {
+            return;
+        }
         
         switch (e.data.type) {
             case 'fieldReady_for_' + fieldName + '_' + fieldID:
@@ -88,7 +95,7 @@ var setupIframe = function(params) {
                         customProps: params.customProps
                     },
                     type: 'setInitialProps_for_' + fieldName + '_' + fieldID
-                }, iFrameOrigin)
+                }, peerOrigin)
 
                 break
             case 'setNewValue_for_' + fieldName + '_' + fieldID:

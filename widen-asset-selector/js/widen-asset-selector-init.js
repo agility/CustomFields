@@ -129,8 +129,12 @@ ko.bindingHandlers.widenIFrame = {
             //only accept the selection from this flyout's own Widen iframe
             if (event.source !== element.contentWindow) return;
             var frameOrigin = element.src ? new URL(element.src, window.location.href).origin : null;
-            var isWidenOrigin = /^https:\/\/([a-z0-9-]+\.)*widencollective\.com$/i.test(event.origin);
-            if (event.origin !== frameOrigin && !isWidenOrigin) return;
+            //Widen's selector can redirect, so also accept Widen / Acquia DAM hosts (https only)
+            var isWidenOrigin = /^https:\/\/([a-z0-9-]+\.)+(widencollective\.com|widen\.net|acquiadam\.com)$/i.test(event.origin);
+            if (event.origin !== frameOrigin && !isWidenOrigin) {
+                console.warn("Widen Asset Selector: ignored a message from unexpected origin " + event.origin);
+                return;
+            }
             if (!event.data || !event.data.items || !event.data.items[0]) return;
 
             viewModel.item().value(ko.mapping.fromJS(event.data.items[0]));
