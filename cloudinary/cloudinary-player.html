@@ -3,7 +3,9 @@
   <head>
     <link
       rel="stylesheet"
-      href="https://unpkg.com/cloudinary-video-player/dist/cld-video-player.min.css"
+      href="https://unpkg.com/cloudinary-video-player@4.1.8/dist/cld-video-player.min.css"
+      integrity="sha384-qgsuAxL1C8hfLjppsZI/19045iwOtPDWB5JhzrVngwbny3Z+Wl8owSVn6SGcYEJq"
+      crossorigin="anonymous"
     />
     <title></title>
   </head>
@@ -16,8 +18,9 @@
       playsinline
     ></video>
 
-    <script src="https://unpkg.com/cloudinary-core/cloudinary-core-shrinkwrap.js"></script>
-    <script src="https://unpkg.com/cloudinary-video-player/dist/cld-video-player.min.js"></script>
+    <!-- Pinned to the versions "latest" resolved to on 2026-12-23. -->
+    <script src="https://unpkg.com/cloudinary-core@2.14.1/cloudinary-core-shrinkwrap.js" integrity="sha384-9nuCJezcrJ57xcWEAbS31eH+dDq6iOyCInlrWxcHpvRXEEeqd+rUkWwuP6g0vJVT" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/cloudinary-video-player@4.1.8/dist/cld-video-player.min.js" integrity="sha384-dKAYyyBKXCdkg4PJ/UiZRdmL53eQzwlZ2JYPk+gpqwagxlXBnnLXz1PwgZ1RX3Hd" crossorigin="anonymous"></script>
 
     <script>
       var cld = cloudinary.Cloudinary.new({cloud_name: "agility-cms"});

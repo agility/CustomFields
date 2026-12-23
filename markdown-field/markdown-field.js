@@ -27,12 +27,13 @@ var MarkdownCustomField = function () {
 		if ($pnl.size() == 0) {
 			/*
 			Pull in the simple but awesome MD editor here:
+			(pinned to simplemde 1.11.2, the version "latest" resolved to on 2026-12-23)
 			https://github.com/sparksuite/simplemde-markdown-editor
 			*/
 			var htmlContent = `
 				<div class="markdown-field">
-					<link rel="stylesheet" href="https://cdn.jsdelivr.net/simplemde/latest/simplemde.min.css">
-					<script src="https://cdn.jsdelivr.net/simplemde/latest/simplemde.min.js"></script>
+					<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/simplemde@1.11.2/dist/simplemde.min.css">
+					<script src="https://cdn.jsdelivr.net/npm/simplemde@1.11.2/dist/simplemde.min.js"></script>
 					<textarea data-bind='value:value'></textarea>
 				</div>
 				`;
